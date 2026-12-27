@@ -191,12 +191,12 @@ private:
 /**
  * \brief Wire instance for i2c0
  */
-extern TwoWire Wire;
+extern TwoWire &Wire;
 
 /**
  * \brief Wire instance for i2c1
  */
-extern TwoWire Wire1;
+extern TwoWire &Wire1;
 
 //
 // inline members

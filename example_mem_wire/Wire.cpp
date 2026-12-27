@@ -7,8 +7,18 @@
 #include "Wire.h"
 #include <i2c_fifo.h>
 
-TwoWire Wire;
-TwoWire Wire1;
+namespace {
+
+// The two instances, one per I2C block, built on first use.
+TwoWire &instance(unsigned index) {
+    static TwoWire wires[2];
+    return wires[index];
+}
+
+} // namespace
+
+TwoWire &Wire = instance(0);
+TwoWire &Wire1 = instance(1);
 
 //
 // TwoWire
