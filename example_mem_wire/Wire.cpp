@@ -25,7 +25,7 @@ i2c_inst_t *TwoWire::i2c() const {
 void TwoWire::begin() {
     assert(txAddress_ == NO_ADDRESS); // not allowed during transmission
 
-    if (mode_ != Unassigned) {
+    if (mode_ == Slave) {
         i2c_slave_deinit(i2c());
     }
     mode_ = Master;
@@ -36,7 +36,7 @@ void TwoWire::begin() {
 void TwoWire::begin(uint8_t selfAddress) {
     assert(txAddress_ == NO_ADDRESS); // not allowed during transmission
 
-    if (mode_ != Unassigned) {
+    if (mode_ == Slave) {
         i2c_slave_deinit(i2c());
     }
     mode_ = Slave;
@@ -60,12 +60,13 @@ uint8_t TwoWire::endTransmission(bool sendStop) {
     assert(txAddress_ != NO_ADDRESS); // must follow beginTransmission()
     assert(bufPos_ == 0);
 
+    const int length = bufLen_;
     int result = i2c_write_blocking(i2c(), txAddress_, buf_, bufLen_, !sendStop);
     txAddress_ = NO_ADDRESS;
     bufLen_ = 0;
     if (result < 0) {
         return 4; // other error
-    } else if (result < bufLen_) {
+    } else if (result < length) {
         return 3; // data transfer interrupted after NACK
     } else {
         return 0; // success;

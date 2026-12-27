@@ -20,6 +20,14 @@ Follow the instructions in [Getting started with Raspberry Pi Pico](https://data
 - copy `example_mem/example_mem.uf2` to Raspberry Pico
 - open a serial connection and check output
 
+## Tests
+
+`tests/` builds the library and both examples on the host against a fake Pico SDK whose two I2C instances share a simulated bus, so the real interrupt handler and the examples' master/slave round trips run without a board:
+
+- `cmake -S tests -B build-tests`, `cmake --build build-tests`, `ctest --test-dir build-tests`
+
+CI (`.github/workflows/ci.yml`) runs them with gcc `--coverage` and sends the gcovr report to SonarCloud.
+
 ## Links
 
 - [Pico as I2C slave](https://www.raspberrypi.org/forums/viewtopic.php?t=304074) - basic setup using raw registers

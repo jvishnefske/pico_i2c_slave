@@ -130,4 +130,5 @@ int main() {
 
     setup_slave();
     run_master();
+    return 0;
 }
