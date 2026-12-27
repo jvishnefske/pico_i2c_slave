@@ -23,26 +23,33 @@ static const uint I2C_MASTER_SCL_PIN = 7;
 // writes the memory address, followed by the data. The address is automatically incremented
 // for each byte transferred, looping back to 0 upon reaching the end. Reading is done
 // sequentially from the current memory address.
-static struct
+struct Context
 {
     uint8_t mem[256];
     uint8_t mem_address;
-} context;
+};
 
-static void slave_on_receive(int count) {
+static Context &slave_memory() {
+    static Context memory;
+    return memory;
+}
+
+static void slave_on_receive(int /* count */) {
+    Context &memory = slave_memory();
     // writes always start with the memory address
     hard_assert(Wire.available());
-    context.mem_address = (uint8_t)Wire.read();
+    memory.mem_address = (uint8_t)Wire.read();
 
     while (Wire.available()) {
         // save into memory
-        context.mem[context.mem_address++] = (uint8_t)Wire.read();
+        memory.mem[memory.mem_address++] = (uint8_t)Wire.read();
     }
 }
 
 static void slave_on_request() {
+    Context &memory = slave_memory();
     // load from memory
-    uint8_t value = context.mem[context.mem_address++];
+    uint8_t value = memory.mem[memory.mem_address++];
     Wire.write(value);
 }
 
@@ -133,4 +140,5 @@ int main() {
 
     setup_slave();
     run_master();
+    return 0;
 }
